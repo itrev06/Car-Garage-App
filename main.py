@@ -13,6 +13,9 @@ hide_debug_information()
 set_website_framed(False)
 set_website_style("98")
 """
+
+SHITTY PIXEL CAR GARAGE
+-----------------------
 Welcome to the worst car garage in the world. Ya got 6 paint colors to choose from, four models,
 and they all look like crap. As an act of good faith, there are limited modifications that
 make your shitboxes look moderately better, but
@@ -165,6 +168,17 @@ def index(state: State)->Page:
         state, content)
 @route                
 def make_sports(state: State):
+"""
+Description: Takes the user's selection (sports car) and sets it as
+the latest car in state so that it can be updated in later customization
+functions. Gives choice of body paint colors.
+
+Args:
+    state (State): current state of the application
+
+Returns:
+    Page: displays the selection of options for car body paint color
+"""
     state.latest_car = Car(CARS["sports"].copy(),"","nameless shit-box","sports")
     return Page(
         state, [
@@ -174,6 +188,17 @@ def make_sports(state: State):
         ])
 @route                
 def make_truck(state: State):
+"""
+Description: Takes the user's selection (truck) and sets it as
+the latest car in state so that it can be updated in later customization
+functions. Gives choice of body paint colors.
+
+Args:
+    state (State): current state of the application
+
+Returns:
+    Page: displays the selection of options for car body paint color
+"""
     state.latest_car = Car(CARS["truck"].copy(),"","nameless shit-box","truck")
     return Page(
         state, [
@@ -183,6 +208,17 @@ def make_truck(state: State):
         ])
 @route                
 def make_van(state: State):
+"""
+Description: Takes the user's selection (van) and sets it as
+the latest car in state so that it can be updated in later customization
+functions. Gives choice of body paint colors.
+
+Args:
+    state (State): current state of the application
+
+Returns:
+    Page: displays the selection of options for car body paint color
+"""
     state.latest_car = Car(CARS["van"].copy(),"","nameless shit-box","van")
     return Page(
         state, [
@@ -192,6 +228,17 @@ def make_van(state: State):
         ])
 @route
 def make_bus(state: State):
+"""
+Description: Takes the user's selection (bus) and sets it as
+the latest car in state so that it can be updated in later customization
+functions. Gives choice of body paint colors.
+
+Args:
+    state (State): current state of the application
+
+Returns:
+    Page: displays the selection of options for car body paint color
+"""
     state.latest_car = Car(CARS["bus"].copy(),"","detention center transport","bus")
     return Page(
         state, [
@@ -205,6 +252,21 @@ truck_messages = ["now that's a TRUK\n","country roooooaaads\n","ford eff wun fi
 van_messages = ["wow so hip\n","ready for soccer practice\n","bringing the orange slices and kaprisuns\n","hey kid you want some candy?\n","put the pedal to the metal, ma!\n"]
 @route
 def choose_color(state: State, car_color:str):
+"""
+Description: Takes the user's body paint color selection and applies it to
+the latest_car in state by calling the color_car function. Once the painted
+car is generated it is displayed along with a message depending on the model.
+
+Args:
+    state (State): current state of the application
+    car_color (str): the color selected in the make_model function's
+    page, received from the RadioButtonGroup component.
+
+Returns:
+    Page: displays the generated Picture of the car to the user,
+    as well as naming and customization options available for the model and
+    a message
+"""
     state.car_color = car_color
     state.latest_car.color = car_color
     state.drawn_car = color_car(state.latest_car,car_color)
@@ -281,6 +343,21 @@ def choose_color(state: State, car_color:str):
             Button("Make it radical","van_decal")
             ])
 def color_car(car:Car,car_color:str):
+"""
+Description: Called by the choose_color function, takes the latest_car (a Car)
+and turns the Car's body (a string) into a Picture object using list iteration.
+The color of each pixel in the Picture is determined by the characters in the string,
+associated with a color in the pixel_colors dictionary.
+
+Args:
+    car (Car): the latest_car in state, which a Picture of is being created
+    car_color (str): the color selected and passed into choose_color, which determines
+    what the primary body color of the car is, and gets linked to the "B" keyword
+    in the dictionary
+
+Returns:
+    Picture: the generated car picture
+"""
     pixel_colors = {
     "B": car_color,
     "W": "lightcyan",
@@ -331,6 +408,18 @@ def color_car(car:Car,car_color:str):
     return car_canvas
 @route
 def van_decal(state:State):
+"""
+Description: If the user decides to add the optional "make it radical" customization
+to their van, this function changes the latest_car's body string to include a
+decal and regenerates a new Picture the color_car function.
+
+Args:
+    state (State): current state of the application
+
+Returns:
+    Page: displays the updated van Picture with the decal applied and retains
+    the option to name the car from the previous page
+"""
     state.latest_car.body = CARS["decal_van"].copy()
     state.drawn_car = color_car(state.latest_car, state.latest_car.color)
     return Page(state,[
@@ -344,6 +433,16 @@ def van_decal(state:State):
         ])
 @route
 def add_kids(state:State):
+"""
+Description:
+
+Args:
+    state (State): current state of the application
+
+Returns:
+    Page: displays the updated school bus Picture with the passengers inside
+    and retains the option to name the car from the previous page
+"""
     state.latest_car.body = CARS["fullbus"].copy()
     state.drawn_car = color_car(state.latest_car, state.latest_car.color)
     return Page(state,[
@@ -357,10 +456,31 @@ def add_kids(state:State):
         ])
 @route
 def add_to_garage(state: State):
+"""
+Description:
+
+Args:
+    state (State): current state of the application
+
+Returns:
+    Page: updated home/index page with the new car saved to the garage
+"""
     state.garage.append(state.latest_car)
     return index(state)
 @route
 def name_car(state: State, car_name:str):
+"""
+Description:
+
+Args:
+    state (State): current state of the application
+    car_name (str): the name given by the user for the new car, passed
+    through a TextBox component in a previous page
+
+Returns:
+    Page: a page with a message indicating the successful name change; the
+    car is still displayed, along with customization options
+"""
     state.latest_car.name = car_name
     if state.latest_car.body == CARS["sports"]:
         return Page(
@@ -417,6 +537,16 @@ def name_car(state: State, car_name:str):
             ])
 @route
 def add_spoiler(state:State):
+"""
+Description:
+
+Args:
+    state (State): current state of the application
+
+Returns:
+    Page: displays the updated sports car Picture with the spoiler applied and retains
+    the option to name the car from the previous page
+"""
     if state.latest_car.body == CARS["sports"]:
         for y, row in enumerate(state.latest_car.body):
             spaces = "             "
@@ -441,6 +571,16 @@ def add_spoiler(state:State):
             ])
 @route
 def get_big_wheels(state:State):
+"""
+Description:
+
+Args:
+    state (State): current state of the application
+
+Returns: displays the updated truck Picture with bigger wheels and retains
+    the option to name the car from the previous page
+    
+"""
     state.latest_car.body.append("BBBBBBTTTTTTTTBBBBBBBBBBBBBBBBBBBBBBBBBTTTTTTTTBBBBBBB")
     state.latest_car.body.append("BBBBBBTTTTTTTTBBBBBBBBBBBBBBBBBBBBBBBBBTTTTTTTTBBBBBBB")
     for y, row in enumerate(state.latest_car.body):
