@@ -9,7 +9,7 @@ set_site_information(
     planning="",
     links=[]
 )
-hide_debug_information()
+#hide_debug_information()
 set_website_framed(False)
 set_website_style("98")
 """
@@ -166,6 +166,7 @@ def index(state: State)->Page:
         content.append(Div(change_text_size(car.name,"20px")))
     return Page(
         state, content)
+
 @route                
 def make_sports(state: State):
     """
@@ -186,6 +187,9 @@ def make_sports(state: State):
         RadioButtonGroup("car_color", ["Yellow","Green","Blue","Red","Pink","Black","Orange"]),
         Button("Apply","choose_color")
         ])
+
+
+
 @route                
 def make_truck(state: State):
     """
@@ -608,5 +612,119 @@ def get_big_wheels(state:State):
             TextBox("car_name"),
             Button("Change name","name_car"))
             ])
+'''
+
+UNIT TESTING:
+
+'''
+# Initial page test
+initial_state = State([],None,None,"",0,0,0,0)
+expected_page = Page(
+    initial_state,
+    [
+        Header("Shitty Pixel Car Garage"),
+        "Choose a shit-box\n",
+        Button("Vroom Car", "make_sports"),
+        Button("Truk", "make_truck"),
+        Button("Mom van", "make_van"),
+        Button("SkooBus", "make_bus"),
+        Header("Your Garage:"),
+        Div("wow such empty")
+    ]
+)
+actual_page = index(initial_state)
+assert_equal(actual_page, expected_page)
+
+#choose_color test
+color_choice_car = Car(["BHW"],"Red","Test","sports")
+color_choice = choose_color(State([],color_choice_car,None,"Test",0,0,0,0), "Red")
+assert_equal(color_choice.state.car_color, "Red")
+
+#color_car test
+test_car = Car(["BHW"],"Red","Test","sports")
+test_picture = color_car(test_car, "Red")
+assert_equal(test_picture.get_pixel(285, 55), (255,0,0))
+
+#add_to_garage test
+init_state_2 = State([],test_car,test_picture,"Test",0,0,0,0)
+expected_state = State([test_car],test_car,test_picture,"Test",0,0,0,0)
+assert_equal(add_to_garage(init_state_2),index(expected_state))
+
+#make_sports test
+actual_page_sports = make_sports(initial_state)
+expected_sports = Car(CARS["sports"].copy(),"","nameless shit-box","sports")
+expected_state_sports = State(
+    [],
+    expected_sports,
+    None,
+    "",
+    0, 0, 0, 0
+)
+assert_equal(actual_page_sports.state, expected_state_sports)
+
+#make_truck test
+actual_page_truck = make_truck(initial_state)
+expected_truck = Car(CARS["truck"].copy(),"","nameless shit-box","truck")
+expected_state_truck = State(
+    [],
+    expected_truck,
+    None,
+    "",
+    0, 0, 0, 0
+)
+assert_equal(actual_page_truck.state, expected_state_truck)
+
+#make_van test
+actual_page_van = make_van(initial_state)
+expected_van = Car(CARS["van"].copy(),"","nameless shit-box","van")
+expected_state_van = State(
+    [],
+    expected_van,
+    None,
+    "",
+    0, 0, 0, 0
+)
+assert_equal(actual_page_van.state, expected_state_van)
+
+#make_bus test
+actual_page_bus = make_bus(initial_state)
+expected_bus = Car(CARS["bus"].copy(),"","detention center transport","bus")
+expected_state_bus = State(
+    [],
+    expected_bus,
+    None,
+    "",
+    0, 0, 0, 0
+)
+assert_equal(actual_page_bus.state, expected_state_bus)
+
+#add_kids test
+no_kids_bus = make_bus(State([],None,None,"Yellow",0,0,0,0)).state.latest_car
+with_kids = add_kids(State([],no_kids_bus,color_car(no_kids_bus,"Yellow"),"Yellow",0,0,0,0)).state.latest_car
+assert_equal(with_kids.body, CARS["fullbus"])
+
+#add_spoiler test
+sample_sports = make_sports(State([],None,None,"Red",0,0,0,0)).state.latest_car
+len_ss_row1 = len(sample_sports.body[1])
+with_spoiler = add_spoiler(State([],sample_sports,color_car(sample_sports,"Red"),"Red",0,0,0,0)).state.latest_car
+assert_equal(len(with_spoiler.body[1]), len_ss_row1+13)
+
+#get_big_wheels test
+test_truck = Car(CARS["truck"].copy(), "Green", "Test Truck", "truck")
+original_truck_len = len(test_truck.body)
+truck_picture = color_car(test_truck, "Green")
+state_with_test_truck = State([test_truck],test_truck,truck_picture, "Green",0,0,0,1)
+actual_page_bigwheels = get_big_wheels(state_with_test_truck)
+assert_equal(len(actual_page_bigwheels.state.latest_car.body), original_truck_len+2)
+
+#van_decal test
+pre_decal_state = make_van(initial_state).state
+decal_appld_page = van_decal(pre_decal_state)
+assert_equal(decal_appld_page.state.latest_car.body, CARS["decal_van"])
+
+#name_car test
+named_truck_update = name_car(state_with_test_truck,"bingus")
+assert_equal(named_truck_update.state.latest_car.name,"bingus")
+
 start_server(State([],None,None,"",0,0,0,0))
 
