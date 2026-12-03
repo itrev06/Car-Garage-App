@@ -465,8 +465,8 @@ def add_to_garage(state: State):
     Returns:
         Page: updated home/index page with the new car saved to the garage
     """
-        state.garage.append(state.latest_car)
-        return index(state)
+    state.garage.append(state.latest_car)
+    return index(state)
 @route
 def name_car(state: State, car_name:str):
     """
